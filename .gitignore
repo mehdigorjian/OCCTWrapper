@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# CMake
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+
+# IDE
+.vscode/
+
+# Compiled files
+*.o
+*.a
+*.dylib
+*.so
