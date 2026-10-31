@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(cadpp VERSION 0.3.0 LANGUAGES CXX)
+project(cadpp VERSION 0.5.3 LANGUAGES CXX)
 
 option(CADPP_BUILD_EXAMPLES "Build examples" ON)
 option(CADPP_BUILD_TESTS "Build tests" OFF)
@@ -168,6 +168,7 @@ if(TARGET nlohmann_json::nlohmann_json)
 endif()
 
 target_compile_features(cadpp PUBLIC cxx_std_20)
+target_compile_definitions(cadpp PUBLIC SPDLOG_USE_STD_FORMAT=1)
 
 if(CADPP_BUILD_EXAMPLES)
     add_executable(bracket_example examples/bracket_example.cpp)
@@ -207,6 +208,38 @@ if(CADPP_BUILD_TESTS)
     add_executable(cadpp_units tests/units_smoke.cpp)
     target_link_libraries(cadpp_units PRIVATE cadpp)
     add_test(NAME cadpp_units COMMAND cadpp_units)
+
+    add_executable(cadpp_math_types tests/math_types_smoke.cpp)
+    target_link_libraries(cadpp_math_types PRIVATE cadpp)
+    add_test(NAME cadpp_math_types COMMAND cadpp_math_types)
+
+    add_executable(cadpp_param_graph tests/param_graph_smoke.cpp)
+    target_link_libraries(cadpp_param_graph PRIVATE cadpp)
+    add_test(NAME cadpp_param_graph COMMAND cadpp_param_graph)
+
+    add_executable(cadpp_topology_cast tests/topology_cast_smoke.cpp)
+    target_link_libraries(cadpp_topology_cast PRIVATE cadpp)
+    add_test(NAME cadpp_topology_cast COMMAND cadpp_topology_cast)
+
+    add_executable(cadpp_bspline_surface_indexing tests/bspline_surface_indexing_smoke.cpp)
+    target_link_libraries(cadpp_bspline_surface_indexing PRIVATE cadpp)
+    add_test(NAME cadpp_bspline_surface_indexing COMMAND cadpp_bspline_surface_indexing)
+
+    add_executable(cadpp_bspline_curve_interpolation tests/bspline_curve_interpolation_smoke.cpp)
+    target_link_libraries(cadpp_bspline_curve_interpolation PRIVATE cadpp)
+    add_test(NAME cadpp_bspline_curve_interpolation COMMAND cadpp_bspline_curve_interpolation)
+
+    add_executable(cadpp_ai_units tests/ai_units_smoke.cpp)
+    target_link_libraries(cadpp_ai_units PRIVATE cadpp)
+    add_test(NAME cadpp_ai_units COMMAND cadpp_ai_units)
+
+    add_executable(cadpp_typed_param_units tests/typed_param_units_smoke.cpp)
+    target_link_libraries(cadpp_typed_param_units PRIVATE cadpp)
+    add_test(NAME cadpp_typed_param_units COMMAND cadpp_typed_param_units)
+
+    add_executable(cadpp_typed_api_compile tests/typed_api_compile_smoke.cpp)
+    target_link_libraries(cadpp_typed_api_compile PRIVATE cadpp)
+    add_test(NAME cadpp_typed_api_compile COMMAND cadpp_typed_api_compile)
 endif()
 
 if(CADPP_INSTALL AND NOT CADPP_USE_VENDORED_SPDLOG)

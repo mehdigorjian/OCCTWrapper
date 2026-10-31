@@ -4,22 +4,22 @@
 
 `cadpp` follows a hybrid design:
 
-- **CGAL-like math ergonomics** for points, vectors, and linear algebra through Eigen
+- **CGAL-like math ergonomics** with distinct strong `Point<Dim>` and `Vec<Dim>` types backed by Eigen
 - **OCCT-like CAD semantics** for curves, surfaces, sketches, and BREP topology
 - **A hidden OCCT bridge** so user code does not depend on `gp_*`, `Geom_*`, `Geom2d_*`, or `TopoDS_*`
 - **Production-oriented service modules** for diagnostics, healing, units, and import/export
 
 The public surface is intentionally split into:
 
-- `cad::Point<Dim>` / `cad::Vec<Dim>` for lightweight math
-- `cad::units::Length` / `cad::units::Angle` for safer API calls
+- `cad::Point<Dim>` / `cad::Vec<Dim>` for type-safe lightweight math (`Point - Point -> Vec`, `Point + Vec -> Point`)
+- `cad::units::Length` / `cad::units::Angle` for dimension-safe native API calls
 - `cad::Curve2D`, `cad::Curve3D`, `cad::Surface` for geometric entities
 - `cad::Edge`, `cad::Wire`, `cad::Face`, `cad::Solid` for topology
 - `cad::diagnostics` and `cad::healing` for production CAD workflows
 
 ## Why Eigen?
 
-Eigen is used for supplemental math, transforms, optimization helpers, and later solver-heavy modules. OCCT remains the geometry/BREP kernel.
+Eigen is used for supplemental math, transforms, optimization helpers, and later solver-heavy modules. `Point` and `Vec` wrap Eigen storage but remain distinct public types. OCCT remains the geometry/BREP kernel.
 
 This avoids turning Eigen into a CAD kernel and avoids leaking raw OCCT primitives into the application API.
 
@@ -56,7 +56,7 @@ These modules are the beginning of a robust engineering layer, not just a modeli
 ## Updated layering
 
 - `cad/core` — errors, logging, config
-- `cad/math` — Eigen-backed points/vectors and expressions
+- `cad/math` — Eigen-backed points/vectors, dimensionless expressions, and typed quantity expressions
 - `cad/units` — length/angle wrappers and literals
 - `cad/geom` — planes, axes, transforms, frames, locations
 - `cad/geometry` — `Curve2D`, `Curve3D`, `Surface`, spline/analytic geometry
@@ -70,6 +70,21 @@ These modules are the beginning of a robust engineering layer, not just a modeli
 - `cad/param` — parametric document and evaluator
 - `cad/ai` — LLM-facing normalized command layer
 - `src/kernel_occt` — all OCCT-specific adapters and builders
+
+## v5.2 correctness boundaries
+
+Before adding more OCCT algorithms, v5.2 hardens several seams:
+
+- interpolation and approximation are separate operations;
+- B-spline U/V control-grid indexing is regression-tested on non-square grids;
+- topology downcasts are checked;
+- parametric cache invalidation propagates downstream;
+- evaluator recursion is cycle-safe;
+- closed `Curve2D` profiles can enter the sketch workflow directly;
+- parametric features retain `LengthExpression` / `AngleExpression` dimensions until the OCCT boundary;
+- AI/serialization inputs use unit strings only at ingress and are parsed immediately to typed values.
+
+The private OCCT adapter remains under `src/kernel_occt`; application code should not depend on raw `gp_*`, `Geom_*`, `Geom2d_*`, or `TopoDS_*` types.
 
 ## v5-style flow
 

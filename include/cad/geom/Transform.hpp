@@ -1,6 +1,7 @@
 #pragma once
 #include "cad/math/Types.hpp"
 #include "cad/geom/Axis.hpp"
+#include "cad/units/Units.hpp"
 
 namespace cad {
 
@@ -11,7 +12,7 @@ public:
 
     static Transform identity();
     static Transform translation(const Vec3& t);
-    static Transform rotation(const Axis& axis, double radians);
+    static Transform rotation(const Axis& axis, units::Angle angle);
     static Transform scale(double s);
 
     const Affine3& eigen() const noexcept { return affine_; }
@@ -27,7 +28,7 @@ public:
     explicit Location(Transform t);
 
     static Location translation(const Vec3& t);
-    static Location rotation(const Axis& axis, double radians);
+    static Location rotation(const Axis& axis, units::Angle angle);
 
     const Transform& transform() const noexcept { return transform_; }
 

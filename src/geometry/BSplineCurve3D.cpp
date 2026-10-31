@@ -7,7 +7,7 @@
 #include <TColgp_Array1OfPnt.hxx>
 
 #include "cad/core/Exception.hpp"
-#include "cad/kernel_occt/OccBuilders.hpp"
+#include "src/kernel_occt/OccBuilders.hpp"
 #include "src/kernel_occt/CurveData.hpp"
 
 namespace cad {
@@ -51,12 +51,16 @@ BSplineCurve3D BSplineCurve3D::from_definition(
     return kernel_occt::make_bspline_curve3d_from_definition(poles, kv, degree, periodic, weights);
 }
 
-BSplineCurve3D BSplineCurve3D::interpolate(const std::vector<Point3>& points, int min_degree, int max_degree) {
-    return kernel_occt::fit_bspline_curve3d(points, min_degree, max_degree, true, "InterpolatedBSplineCurve3D");
+BSplineCurve3D BSplineCurve3D::interpolate(
+    const std::vector<Point3>& points,
+    bool periodic,
+    units::Length tolerance
+) {
+    return kernel_occt::interpolate_bspline_curve3d(points, periodic, tolerance.mm(), "InterpolatedBSplineCurve3D");
 }
 
 BSplineCurve3D BSplineCurve3D::approximate(const std::vector<Point3>& points, int min_degree, int max_degree) {
-    return kernel_occt::fit_bspline_curve3d(points, min_degree, max_degree, false, "ApproximatedBSplineCurve3D");
+    return kernel_occt::approximate_bspline_curve3d(points, min_degree, max_degree, "ApproximatedBSplineCurve3D");
 }
 
 int BSplineCurve3D::degree() const {

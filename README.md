@@ -4,26 +4,36 @@
 
 The project deliberately separates:
 
-- **Eigen-based lightweight math**: `Point3`, `Vec3`, matrices, transforms
+- **Strong Eigen-backed math**: distinct `Point3` / `Vec3` types, matrices, transforms
 - **CAD semantics**: `Curve2D`, `Curve3D`, `Surface`, `Edge`, `Wire`, `Face`, `Solid`
 - **OCCT implementation details**: hidden in `src/kernel_occt`
 - **Production-oriented services**: import/export, diagnostics, healing, units, tests, packaging
 
-## What changed in this improved version
+## What changed in v5.3 typed-units hardening
 
-This version upgrades the earlier scaffold toward a more production-oriented framework:
+v5.3 keeps the v5.2 architecture hardening and makes physical dimensions first-class throughout the native and parametric APIs:
 
-- added explicit unit types and literals: `10_mm`, `2_cm`, `90_deg`
-- added STEP/STL import, not only export
-- added shape diagnostics: validity, counts, bounding box, area, volume, tolerance stats, degenerate-edge checks
-- added healing operations: sewing and `ShapeFix_Shape`
-- added primitive solids: `box(...)` and `cylinder(...)`
-- added a public umbrella header: `#include <cad/cadpp.hpp>`
-- added diagnostics/healing example
-- added units and diagnostics smoke tests
-- added install/package CMake rules with `cadpp::cadpp` target export
+- native dimensional operations now require `Length` / `Angle`; raw `double` overloads are no longer public
+- both integer and floating literals work naturally: `10_mm`, `2.5_mm`, `90_deg`, `1.57_rad`
+- `LengthExpression` / `AngleExpression` preserve dimensions through the parametric graph
+- document variables retain whether they are scalar, length, or angle values
+- wrong-dimension variable use is rejected during evaluation
+- strings such as `"2.5 cm"` / `"90 deg"` are confined to the AI/serialization boundary
+- AI dimensional fields require explicit units for literal values
+- transform rotations and angular selectors now use `Angle` too
+- `Point<Dim>` and `Vec<Dim>` remain **distinct strong Eigen-backed types**
+- real B-spline **interpolation** is separated from approximation
+- corrected B-spline surface U/V control-grid readback for non-square surfaces
+- added knot/pole validation before explicit B-spline construction
+- parametric edits now invalidate all downstream cached features
+- parametric evaluation detects dependency cycles
+- generic `Shape` -> `Edge/Wire/Face/Solid` conversion is checked
+- closed `Curve2D` profiles can be added directly to a sketch
+- parametric and AI scalar ingress accepts normalized length/angle values and unit literals
+- OCCT builder internals are no longer installed as part of the public headers
+- added regression tests for the above architectural fixes
 
-These changes move the project from a nice OCCT wrapper toward a CAD engineering toolkit.
+The earlier units, STEP/STL I/O, diagnostics, healing, primitive solids, umbrella header, and installable CMake package remain in place. See `docs/V5_3_TYPED_UNITS.md` for the typed-units design and `docs/V5_2_HARDENING.md` for the earlier architecture pass.
 
 ## Core dependencies
 
@@ -68,6 +78,8 @@ target_link_libraries(my_app PRIVATE cadpp::cadpp)
 ```
 
 If your OCCT installation does not expose a compatible `OpenCASCADEConfig.cmake`, adapt the `find_package(OpenCASCADE ...)` block in `CMakeLists.txt` to your local package manager layout.
+
+On macOS/Homebrew, see [`docs/MACOS_BUILD.md`](docs/MACOS_BUILD.md) for the recommended dependency/configuration recipe, including the keg-only `eigen@3` prefix.
 
 ## Example: modern units + direct modeling
 
@@ -122,7 +134,7 @@ int main() {
 ## Public API layers
 
 - `cad/core` — errors, logging
-- `cad/math` — Eigen-backed points, vectors, expressions
+- `cad/math` — strong Eigen-backed points/vectors and expressions
 - `cad/units` — length and angle safety layer
 - `cad/geom` — planes, axes, transforms
 - `cad/geometry` — curves, surfaces, B-splines
@@ -161,7 +173,7 @@ Those currently throw `cad::core::NotImplementedError` so the public API can sta
 
 ## Recommended next production upgrades
 
-The biggest remaining items are:
+After the v5.3 typed-units pass, the biggest remaining items are:
 
 1. Real topological naming and stable subshape references
 2. More detailed BRepCheck issue extraction per face/edge/wire

@@ -1,42 +1,64 @@
 # Parametric and AI Layer
 
-This codebase now supports three distinct but connected layers.
+This codebase supports three distinct but connected layers.
 
 ## 1. Direct modeling
-You call `rectangle`, `circle`, `extrude`, `fillet`, and booleans directly.
+
+Native C++ uses strongly typed dimensions:
+
+```cpp
+using namespace cad::literals;
+auto profile = cad::rectangle(80_mm, 50_mm);
+auto body = cad::extrude(profile, 10_mm);
+auto turned = cad::revolve(profile, cad::Axis::Z(), 90_deg);
+```
+
+Strings are not part of the normal C++ modeling API.
 
 ## 2. Parametric modeling
-You create `FeatureNode`s using typed `FeatureSpec` structs:
 
-- `RectangleSpec`
-- `CircleSpec`
-- `ExtrudeSpec`
-- `RevolveSpec`
-- `FilletSpec`
-- `BooleanSpec`
-- `TransformSpec`
+`FeatureNode`s use typed `FeatureSpec` structs. Dimensional fields use
+`LengthExpression` or `AngleExpression`, while ordinary `Expression` is dimensionless.
 
-These nodes live in a `cad::param::Document` and are evaluated by `cad::param::Evaluator`.
+```cpp
+using namespace cad::literals;
+
+cad::param::Document doc;
+doc.set_variable("width", 80_mm);
+doc.set_variable("draft", 3_deg);
+
+cad::RectangleSpec rectangle{
+    .width = cad::LengthExpression::variable("width"),
+    .height = 50_mm
+};
+```
+
+The variable table stores `double`, `Length`, or `Angle` as distinct runtime values.
+A dimension mismatch is diagnosed instead of silently becoming an incorrect CAD model.
 
 ## 3. AI-ready command layer
-An LLM should target `cad::ai::DesignProgram`.
-That layer uses simple named references and scalar expressions such as:
 
-- `"80"`
+An LLM targets `cad::ai::DesignProgram`. Text values are appropriate here because this is
+an external serialization boundary:
+
+- `"80 mm"`
+- `"2.5 cm"`
+- `"90 deg"`
 - `"$width"`
 
-The current interpreter intentionally supports only numeric literals and `$variable` references.
-That keeps the bridge small and reliable while the core architecture matures.
+Dimensional command fields require an explicit unit when they contain a literal. A bare
+`"10"` is rejected for a radius or extrusion distance. Program variables are parsed to
+typed values before they enter the parametric document.
 
 ## Why this matters
 
-A good AI CAD stack should not directly expose the kernel to the LLM.
-Instead it should separate:
+A robust AI CAD stack should not expose the kernel directly to an LLM. It should separate:
 
 - intent capture
 - command normalization
-- validation
+- units/dimensional validation
 - parametric evaluation
 - geometry generation
 
-That gives you a safer, more debuggable system.
+The native and AI paths converge on the same `Length` / `Angle` and typed-expression
+representation, so an AI-generated design does not bypass the safety guarantees of the C++ API.

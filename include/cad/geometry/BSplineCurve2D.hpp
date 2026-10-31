@@ -3,6 +3,7 @@
 #include <vector>
 #include "cad/geometry/Curve2D.hpp"
 #include "cad/geometry/KnotVector.hpp"
+#include "cad/units/Units.hpp"
 
 namespace cad {
 
@@ -19,7 +20,9 @@ public:
         const std::optional<std::vector<double>>& weights = std::nullopt
     );
 
-    static BSplineCurve2D interpolate(const std::vector<Point2>& points, int min_degree = 3, int max_degree = 8);
+    static BSplineCurve2D interpolate(const std::vector<Point2>& points, bool periodic = false,
+        units::Length tolerance = units::Length::from_mm(1.0e-7)
+    );
     static BSplineCurve2D approximate(const std::vector<Point2>& points, int min_degree = 3, int max_degree = 8);
 
     [[nodiscard]] int degree() const;

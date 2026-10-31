@@ -7,7 +7,7 @@
 #include <TColgp_Array1OfPnt2d.hxx>
 
 #include "cad/core/Exception.hpp"
-#include "cad/kernel_occt/OccBuilders.hpp"
+#include "src/kernel_occt/OccBuilders.hpp"
 #include "src/kernel_occt/CurveData.hpp"
 
 namespace cad {
@@ -51,12 +51,16 @@ BSplineCurve2D BSplineCurve2D::from_definition(
     return kernel_occt::make_bspline_curve2d_from_definition(poles, kv, degree, periodic, weights);
 }
 
-BSplineCurve2D BSplineCurve2D::interpolate(const std::vector<Point2>& points, int min_degree, int max_degree) {
-    return kernel_occt::fit_bspline_curve2d(points, min_degree, max_degree, true, "InterpolatedBSplineCurve2D");
+BSplineCurve2D BSplineCurve2D::interpolate(
+    const std::vector<Point2>& points,
+    bool periodic,
+    units::Length tolerance
+) {
+    return kernel_occt::interpolate_bspline_curve2d(points, periodic, tolerance.mm(), "InterpolatedBSplineCurve2D");
 }
 
 BSplineCurve2D BSplineCurve2D::approximate(const std::vector<Point2>& points, int min_degree, int max_degree) {
-    return kernel_occt::fit_bspline_curve2d(points, min_degree, max_degree, false, "ApproximatedBSplineCurve2D");
+    return kernel_occt::approximate_bspline_curve2d(points, min_degree, max_degree, "ApproximatedBSplineCurve2D");
 }
 
 int BSplineCurve2D::degree() const {

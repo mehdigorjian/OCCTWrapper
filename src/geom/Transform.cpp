@@ -9,16 +9,16 @@ Transform Transform::identity() { return Transform{Affine3::Identity()}; }
 
 Transform Transform::translation(const Vec3& t) {
     Affine3 a = Affine3::Identity();
-    a.translation() = t;
+    a.translation() = t.eigen();
     return Transform{a};
 }
 
-Transform Transform::rotation(const Axis& axis, double radians) {
-    Eigen::AngleAxisd rot(radians, axis.direction());
+Transform Transform::rotation(const Axis& axis, units::Angle angle) {
+    Eigen::AngleAxisd rot(angle.rad(), axis.direction().eigen());
     Affine3 a = Affine3::Identity();
-    a.translate(axis.origin());
+    a.translate(axis.origin().eigen());
     a.rotate(rot);
-    a.translate(-axis.origin());
+    a.translate(-axis.origin().eigen());
     return Transform{a};
 }
 
@@ -36,6 +36,6 @@ Location::Location() : transform_(Transform::identity()) {}
 Location::Location(Transform t) : transform_(std::move(t)) {}
 
 Location Location::translation(const Vec3& t) { return Location{Transform::translation(t)}; }
-Location Location::rotation(const Axis& axis, double radians) { return Location{Transform::rotation(axis, radians)}; }
+Location Location::rotation(const Axis& axis, units::Angle angle) { return Location{Transform::rotation(axis, angle)}; }
 
 } // namespace cad

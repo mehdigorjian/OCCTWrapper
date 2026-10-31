@@ -1,6 +1,8 @@
 #pragma once
 #include <gp_Ax1.hxx>
 #include <gp_Ax2.hxx>
+#include <gp_Ax3.hxx>
+#include <gp_Pln.hxx>
 #include <gp_Dir.hxx>
 #include <gp_Pnt.hxx>
 #include <gp_Trsf.hxx>
@@ -24,6 +26,10 @@ inline gp_Ax1 to_occt(const cad::Axis& a) {
 
 inline gp_Ax2 to_occt(const cad::Plane& p) {
     return gp_Ax2(to_occt(p.origin()), to_occt_dir(p.normal()), to_occt_dir(p.x_dir()));
+}
+
+inline gp_Pln to_occt_plane(const cad::Plane& p) {
+    return gp_Pln(gp_Ax3(to_occt(p.origin()), to_occt_dir(p.normal()), to_occt_dir(p.x_dir())));
 }
 
 inline gp_Trsf to_occt(const cad::Transform& t) {

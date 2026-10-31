@@ -9,9 +9,9 @@ int main() {
     ai::DesignProgram program;
     program.user_prompt = "Make a rectangular plate and extrude it.";
     program.variables = {
-        {"width", 80.0},
-        {"height", 50.0},
-        {"thickness", 10.0}
+        {"width", {"80 mm"}},
+        {"height", {"5 cm"}},
+        {"thickness", {"10 mm"}}
     };
     program.commands = {
         ai::MakeRectangle{

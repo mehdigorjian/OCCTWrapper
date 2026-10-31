@@ -13,8 +13,10 @@ namespace cad::ai {
 // An LLM should target normalized commands and named references,
 // not raw OCCT calls.
 
+/// Text exists only at the external/LLM/serialization boundary.
+/// Examples: "80 mm", "2.5 cm", "90 deg", "$width".
 struct ScalarArg {
-    std::string expr; // examples: "80", "$width", "$width / 2" (parser currently supports literals and $var)
+    std::string expr;
 };
 
 struct MakeRectangle {
@@ -39,6 +41,13 @@ struct Extrude {
     Vec3 direction{0.0, 0.0, 1.0};
 };
 
+struct Revolve {
+    std::string id;
+    std::string profile_ref;
+    std::string axis{"Z"};
+    ScalarArg angle;
+};
+
 struct Fillet {
     std::string id;
     std::string solid_ref;
@@ -53,11 +62,14 @@ struct Boolean {
     std::string op{"fuse"};
 };
 
-using Command = std::variant<MakeRectangle, MakeCircle, Extrude, Fillet, Boolean>;
+using Command = std::variant<MakeRectangle, MakeCircle, Extrude, Revolve, Fillet, Boolean>;
 
 struct DesignProgram {
     std::string user_prompt;
-    std::map<std::string, double> variables;
+
+    // Variable definitions retain unit text at the boundary, e.g.
+    // {"width", {"80 mm"}}, {"draft", {"3 deg"}}.
+    std::map<std::string, ScalarArg> variables;
     std::vector<Command> commands;
 };
 

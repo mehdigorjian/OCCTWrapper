@@ -7,7 +7,9 @@
 #include "cad/core/Logger.hpp"
 
 #include "cad/math/Types.hpp"
+#include "cad/math/VariableValue.hpp"
 #include "cad/math/Expression.hpp"
+#include "cad/math/QuantityExpression.hpp"
 
 #include "cad/units/Units.hpp"
 

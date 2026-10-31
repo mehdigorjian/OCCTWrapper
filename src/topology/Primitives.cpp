@@ -16,9 +16,11 @@
 
 namespace cad {
 
-Face rectangle(double width, double height, const Plane& plane) {
-    const double hw = 0.5 * width;
-    const double hh = 0.5 * height;
+Face rectangle(units::Length width, units::Length height, const Plane& plane) {
+    const double width_mm = width.mm();
+    const double height_mm = height.mm();
+    const double hw = 0.5 * width_mm;
+    const double hh = 0.5 * height_mm;
     const auto x = plane.x_dir();
     const auto y = plane.y_dir();
     const auto o = plane.origin();
@@ -38,17 +40,17 @@ Face rectangle(double width, double height, const Plane& plane) {
     return Face{std::make_shared<detail::OcctShapeData>(f.Face(), "RectangleFace")};
 }
 
-Face circle(double radius, const Plane& plane) {
+Face circle(units::Length radius, const Plane& plane) {
     gp_Ax2 ax = detail::to_occt(plane);
-    Handle(Geom_Circle) gc = GC_MakeCircle(ax, radius);
+    Handle(Geom_Circle) gc = GC_MakeCircle(ax, radius.mm());
     BRepBuilderAPI_MakeEdge e(gc);
     BRepBuilderAPI_MakeWire w(e.Edge());
     BRepBuilderAPI_MakeFace f(w.Wire());
     return Face{std::make_shared<detail::OcctShapeData>(f.Face(), "CircleFace")};
 }
 
-Solid box(double width, double depth, double height, const Point3& base_corner) {
-    BRepPrimAPI_MakeBox mk(detail::to_occt(base_corner), width, depth, height);
+Solid box(units::Length width, units::Length depth, units::Length height, const Point3& base_corner) {
+    BRepPrimAPI_MakeBox mk(detail::to_occt(base_corner), width.mm(), depth.mm(), height.mm());
     mk.Build();
     if (!mk.IsDone()) {
         throw core::KernelOperationError("OCCT box primitive failed.");
@@ -56,9 +58,9 @@ Solid box(double width, double depth, double height, const Point3& base_corner) 
     return Solid{std::make_shared<detail::OcctShapeData>(mk.Solid(), "Box")};
 }
 
-Solid cylinder(double radius, double height, const Axis& axis) {
+Solid cylinder(units::Length radius, units::Length height, const Axis& axis) {
     gp_Ax2 ax(detail::to_occt(axis.origin()), detail::to_occt_dir(axis.direction()));
-    BRepPrimAPI_MakeCylinder mk(ax, radius, height);
+    BRepPrimAPI_MakeCylinder mk(ax, radius.mm(), height.mm());
     mk.Build();
     if (!mk.IsDone()) {
         throw core::KernelOperationError("OCCT cylinder primitive failed.");

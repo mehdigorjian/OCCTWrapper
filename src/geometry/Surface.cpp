@@ -4,7 +4,7 @@
 #include <Standard_Failure.hxx>
 
 #include "cad/core/Exception.hpp"
-#include "cad/kernel_occt/OccBuilders.hpp"
+#include "src/kernel_occt/OccBuilders.hpp"
 #include "src/kernel_occt/SurfaceData.hpp"
 
 namespace cad {
@@ -86,14 +86,14 @@ Vec3 Surface::normal(double u, double v) const {
 }
 
 Face Surface::make_face() const {
-    return make_face(1e-6);
+    return make_face(units::Length::from_mm(1e-6));
 }
 
-Face Surface::make_face(double tol) const {
-    return kernel_occt::make_face_from_surface(*this, tol);
+Face Surface::make_face(units::Length tolerance) const {
+    return kernel_occt::make_face_from_surface(*this, tolerance.mm());
 }
 
-Face Surface::make_trimmed_face(const std::vector<Wire>&, double) const {
+Face Surface::make_trimmed_face(const std::vector<Wire>&, units::Length) const {
     throw core::NotImplementedError("Trimmed surface faces are not implemented yet in this scaffold");
 }
 

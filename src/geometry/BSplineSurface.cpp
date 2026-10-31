@@ -8,7 +8,7 @@
 #include <TColgp_Array2OfPnt.hxx>
 
 #include "cad/core/Exception.hpp"
-#include "cad/kernel_occt/OccBuilders.hpp"
+#include "src/kernel_occt/OccBuilders.hpp"
 #include "src/kernel_occt/SurfaceData.hpp"
 
 namespace cad {
@@ -27,13 +27,15 @@ Handle(Geom_BSplineSurface) checked_bspline(const BSplineSurface& s) {
 }
 
 ControlGrid<Point3> read_points(const TColgp_Array2OfPnt& pts) {
-    const std::size_t nu = static_cast<std::size_t>(pts.ColLength());
-    const std::size_t nv = static_cast<std::size_t>(pts.RowLength());
+    // OCCT Array2 indexing is (row, column).  For Geom_BSplineSurface the
+    // first index is U and the second is V, so rows map to U and columns to V.
+    const std::size_t nu = static_cast<std::size_t>(pts.ColLength()); // number of rows/U values
+    const std::size_t nv = static_cast<std::size_t>(pts.RowLength()); // number of columns/V values
     ControlGrid<Point3> out(nu, nv);
-    for (Standard_Integer u = pts.LowerCol(); u <= pts.UpperCol(); ++u) {
-        for (Standard_Integer v = pts.LowerRow(); v <= pts.UpperRow(); ++v) {
+    for (Standard_Integer u = pts.LowerRow(); u <= pts.UpperRow(); ++u) {
+        for (Standard_Integer v = pts.LowerCol(); v <= pts.UpperCol(); ++v) {
             const gp_Pnt& p = pts.Value(u, v);
-            out(static_cast<std::size_t>(u - pts.LowerCol()), static_cast<std::size_t>(v - pts.LowerRow())) = Point3{p.X(), p.Y(), p.Z()};
+            out(static_cast<std::size_t>(u - pts.LowerRow()), static_cast<std::size_t>(v - pts.LowerCol())) = Point3{p.X(), p.Y(), p.Z()};
         }
     }
     return out;
@@ -43,9 +45,9 @@ ControlGrid<double> read_weights(const TColStd_Array2OfReal& ws) {
     const std::size_t nu = static_cast<std::size_t>(ws.ColLength());
     const std::size_t nv = static_cast<std::size_t>(ws.RowLength());
     ControlGrid<double> out(nu, nv);
-    for (Standard_Integer u = ws.LowerCol(); u <= ws.UpperCol(); ++u) {
-        for (Standard_Integer v = ws.LowerRow(); v <= ws.UpperRow(); ++v) {
-            out(static_cast<std::size_t>(u - ws.LowerCol()), static_cast<std::size_t>(v - ws.LowerRow())) = ws.Value(u, v);
+    for (Standard_Integer u = ws.LowerRow(); u <= ws.UpperRow(); ++u) {
+        for (Standard_Integer v = ws.LowerCol(); v <= ws.UpperCol(); ++v) {
+            out(static_cast<std::size_t>(u - ws.LowerRow()), static_cast<std::size_t>(v - ws.LowerCol())) = ws.Value(u, v);
         }
     }
     return out;
@@ -82,8 +84,8 @@ BSplineSurface BSplineSurface::from_definition(
     );
 }
 
-BSplineSurface BSplineSurface::interpolate(const ControlGrid<Point3>& points, int degree) {
-    return kernel_occt::interpolate_bspline_surface(points, degree);
+BSplineSurface BSplineSurface::interpolate(const ControlGrid<Point3>& points, bool u_periodic) {
+    return kernel_occt::interpolate_bspline_surface(points, u_periodic);
 }
 
 BSplineSurface BSplineSurface::approximate(const ControlGrid<Point3>& points, int min_degree, int max_degree) {

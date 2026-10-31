@@ -2,7 +2,6 @@
 #include "cad/core/Exception.hpp"
 
 #include <fmt/format.h>
-#include <sstream>
 #include <utility>
 #include <type_traits>
 
@@ -55,7 +54,12 @@ double Expression::evaluate_node(const NodePtr& node, const VariableTable& vars)
                 if (it == vars.end()) {
                     throw core::EvaluationError(fmt::format("Unknown variable '{}'.", payload.name));
                 }
-                return it->second;
+                const auto* scalar = std::get_if<double>(&it->second);
+                if (!scalar) {
+                    throw core::EvaluationError(
+                        fmt::format("Variable '{}' is not dimensionless.", payload.name));
+                }
+                return *scalar;
             } else if constexpr (std::is_same_v<T, UnaryNode>) {
                 const double a = evaluate_node(payload.arg, vars);
                 switch (payload.op) {

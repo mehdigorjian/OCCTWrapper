@@ -1,13 +1,17 @@
 #pragma once
 #include <memory>
 #include <string>
-#include <unordered_map>
 #include <variant>
+
+#include "cad/math/VariableValue.hpp"
 
 namespace cad {
 
-using VariableTable = std::unordered_map<std::string, double>;
-
+/// Dimensionless scalar expression.
+///
+/// Geometry dimensions use LengthExpression / AngleExpression instead.  This
+/// prevents a document variable such as `90_deg` from accidentally being used
+/// as an extrusion distance.
 class Expression {
 public:
     enum class UnaryOp { Negate };
@@ -32,24 +36,10 @@ private:
     struct Node;
     using NodePtr = std::shared_ptr<Node>;
 
-    struct LiteralNode {
-        double value{};
-    };
-
-    struct VariableNode {
-        std::string name;
-    };
-
-    struct UnaryNode {
-        UnaryOp op{};
-        NodePtr arg;
-    };
-
-    struct BinaryNode {
-        BinaryOp op{};
-        NodePtr lhs;
-        NodePtr rhs;
-    };
+    struct LiteralNode { double value{}; };
+    struct VariableNode { std::string name; };
+    struct UnaryNode { UnaryOp op{}; NodePtr arg; };
+    struct BinaryNode { BinaryOp op{}; NodePtr lhs; NodePtr rhs; };
 
     struct Node {
         std::variant<LiteralNode, VariableNode, UnaryNode, BinaryNode> data;

@@ -1,35 +1,38 @@
 #pragma once
 #include <string>
 #include <variant>
+
 #include "cad/geom/Axis.hpp"
 #include "cad/geom/Plane.hpp"
 #include "cad/geom/Transform.hpp"
 #include "cad/math/Expression.hpp"
+#include "cad/math/QuantityExpression.hpp"
 #include "cad/math/Types.hpp"
+#include "cad/units/Units.hpp"
 
 namespace cad {
 
 struct RectangleSpec {
-    Expression width{0.0};
-    Expression height{0.0};
+    LengthExpression width{units::Length::from_mm(0.0)};
+    LengthExpression height{units::Length::from_mm(0.0)};
     Plane plane{Plane::XY()};
     Vec3 center{0.0, 0.0, 0.0};
 };
 
 struct CircleSpec {
-    Expression radius{0.0};
+    LengthExpression radius{units::Length::from_mm(0.0)};
     Plane plane{Plane::XY()};
     Vec3 center{0.0, 0.0, 0.0};
 };
 
 struct ExtrudeSpec {
-    Expression distance{0.0};
+    LengthExpression distance{units::Length::from_mm(0.0)};
     Vec3 direction{0.0, 0.0, 1.0};
 };
 
 struct RevolveSpec {
     Axis axis{Axis::Z()};
-    Expression angle_rad{0.0};
+    AngleExpression angle{units::Angle::from_rad(0.0)};
 };
 
 enum class EdgeSelectorKind {
@@ -38,10 +41,10 @@ enum class EdgeSelectorKind {
 };
 
 struct FilletSpec {
-    Expression radius{0.0};
+    LengthExpression radius{units::Length::from_mm(0.0)};
     EdgeSelectorKind selector{EdgeSelectorKind::AllEdges};
     Axis axis{Axis::Z()};
-    double angular_tolerance_rad{1e-6};
+    units::Angle angular_tolerance{units::Angle::from_rad(1e-6)};
 };
 
 enum class BooleanOp {
@@ -59,11 +62,11 @@ struct TransformSpec {
 };
 
 struct ChamferSpec {
-    Expression distance{0.0};
+    LengthExpression distance{units::Length::from_mm(0.0)};
 };
 
 struct ShellSpec {
-    Expression thickness{0.0};
+    LengthExpression thickness{units::Length::from_mm(0.0)};
 };
 
 struct LoftSpec {

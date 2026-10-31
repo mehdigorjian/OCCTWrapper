@@ -24,7 +24,7 @@ public:
 
     static BSplineSurface interpolate(
         const ControlGrid<Point3>& points,
-        int degree = 3
+        bool u_periodic = false
     );
 
     static BSplineSurface approximate(
