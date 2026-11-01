@@ -181,12 +181,3 @@ After the v5.3 typed-units pass, the biggest remaining items are:
 4. More robust import healing presets for STEP, STL, dental meshes, and AI-generated CAD
 5. Round-trip tests: STEP import/export, healing validity, boolean validity, fillet failure cases
 6. Python bindings after the C++ API stabilizes
-
-## Current positioning
-
-After these changes, the project is closer to:
-
-- **8/10 as a modern OCCT API scaffold**
-- **5.5–6/10 as a production-oriented CAD framework starter**
-
-It is still not a finished production CAD kernel wrapper, but it now contains the correct production-facing modules: units, import, diagnostics, healing, tests, and installable packaging.
